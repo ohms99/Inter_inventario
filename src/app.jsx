@@ -2,11 +2,12 @@ import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import Tracker from './Tracker';
 import Dashboard from './Dashboard';
 import BeerTracker from './BeerTracker';
+import { APP_BASENAME } from './appBase';
 import './app.css';
 
 export function App() {
   return (
-    <Router>
+    <Router basename={APP_BASENAME}>
       <div className="App">
         <Routes>
           <Route path="/" element={<Tracker />} />
