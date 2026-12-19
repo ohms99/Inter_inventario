@@ -1,6 +1,13 @@
 import { useState, useEffect } from 'react';
 import { Beer, CheckCircle2, Trash2, PlayCircle, StopCircle, Download, PlusCircle, PackagePlus, PackageMinus, PackageSearch, Edit3 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import {
+  BEER_DRAFT_KEY,
+  clearDraft,
+  isBeerDraft,
+  readDraft,
+  writeDraft,
+} from './inventoryDraft';
 
 const INITIAL_BEER_CATALOG = {
   'miller_high_life_media': { label: 'Miller High Life', category: 'Media' },
@@ -35,6 +42,7 @@ export default function BeerTracker() {
   
   const [error, setError] = useState('');
   const [expandedHistoryIndex, setExpandedHistoryIndex] = useState(null);
+  const [draftReady, setDraftReady] = useState(false);
 
   // Load data from localStorage on mount
   useEffect(() => {
@@ -76,7 +84,28 @@ export default function BeerTracker() {
         setBeerInventoryHistory([]); // Fallback
       }
     }
+
+    const beerDraft = readDraft(localStorage, BEER_DRAFT_KEY);
+    if (isBeerDraft(beerDraft)) {
+      setCurrentBeerInventory(beerDraft.currentBeerInventory);
+      setBeerInventoryStartDate(beerDraft.beerInventoryStartDate);
+      setIsTrackingBeer(true);
+    }
+    setDraftReady(true);
   }, []);
+
+  useEffect(() => {
+    if (!draftReady) return;
+    if (isTrackingBeer && beerInventoryStartDate) {
+      writeDraft(localStorage, BEER_DRAFT_KEY, {
+        isTrackingBeer: true,
+        beerInventoryStartDate,
+        currentBeerInventory,
+      });
+    } else {
+      clearDraft(localStorage, BEER_DRAFT_KEY);
+    }
+  }, [draftReady, isTrackingBeer, beerInventoryStartDate, currentBeerInventory]);
 
   // --- Core Functions (to be implemented next) ---
   const handleStartBeerInventory = () => {
