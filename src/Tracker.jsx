@@ -2,6 +2,13 @@ import { useState, useEffect } from 'react';
 import { Calculator, CheckCircle2, PercentCircle, Trash2, PlayCircle, StopCircle, Download, PlusCircle } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { getLiquorBottleDefinitions } from './apiService'; // Import the new API function
+import {
+  LIQUOR_DRAFT_KEY,
+  clearDraft,
+  isLiquorDraft,
+  readDraft,
+  writeDraft,
+} from './inventoryDraft';
 
 const bottleData = {
   tequila: {
@@ -53,6 +60,7 @@ export default function LiquorInventoryCalculator() {
   const [customNewBottleType, setCustomNewBottleType] = useState('');
 
   const [lastInventorySummaryStats, setLastInventorySummaryStats] = useState({});
+  const [draftReady, setDraftReady] = useState(false);
 
   const handleAddNewBottle = () => {
     const finalNewBottleType = newBottleType === '__NEW_TYPE__' ? customNewBottleType.trim().toLowerCase() : newBottleType.toLowerCase();
@@ -172,7 +180,28 @@ export default function LiquorInventoryCalculator() {
     // The old localStorage loading logic for allBottleData is now replaced by the fetchBottleData call.
     // We keep the inventoryHistory loading from localStorage for now.
 
+    const liquorDraft = readDraft(localStorage, LIQUOR_DRAFT_KEY);
+    if (isLiquorDraft(liquorDraft)) {
+      setInventoryList(liquorDraft.inventoryList);
+      setStartDate(liquorDraft.startDate);
+      setTracking(true);
+    }
+    setDraftReady(true);
+
   }, []); // This effect now also validates and patches last summary stats on initial load
+
+  useEffect(() => {
+    if (!draftReady) return;
+    if (tracking && startDate) {
+      writeDraft(localStorage, LIQUOR_DRAFT_KEY, {
+        tracking: true,
+        startDate,
+        inventoryList,
+      });
+    } else {
+      clearDraft(localStorage, LIQUOR_DRAFT_KEY);
+    }
+  }, [draftReady, tracking, startDate, inventoryList]);
 
   // Effect to update summary stats when a new inventory is saved (inventoryHistory changes)
   useEffect(() => {
