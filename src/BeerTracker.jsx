@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Beer, CheckCircle2, Trash2, PlayCircle, StopCircle, Download, PlusCircle, PackagePlus, PackageMinus, PackageSearch, Edit3 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { appendInventorySession } from './inventoryHistory';
 
 const INITIAL_BEER_CATALOG = {
   'miller_high_life_media': { label: 'Miller High Life', category: 'Media' },
@@ -106,9 +107,8 @@ export default function BeerTracker() {
       endDate,
       items: aggregatedItems,
     };
-    const updatedHistory = [...beerInventoryHistory, newSession];
+    const updatedHistory = appendInventorySession('beerInventoryHistory', newSession, beerInventoryHistory);
     setBeerInventoryHistory(updatedHistory);
-    localStorage.setItem('beerInventoryHistory', JSON.stringify(updatedHistory));
     
     setIsTrackingBeer(false);
     setCurrentBeerInventory([]);
