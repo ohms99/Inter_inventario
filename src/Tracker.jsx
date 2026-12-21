@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Calculator, CheckCircle2, PercentCircle, Trash2, PlayCircle, StopCircle, Download, PlusCircle } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { getLiquorBottleDefinitions } from './apiService'; // Import the new API function
+import { appendInventorySession } from './inventoryHistory';
 
 const bottleData = {
   tequila: {
@@ -229,9 +230,8 @@ export default function LiquorInventoryCalculator() {
         return acc;
       }, {}),
     };
-    const updatedHistory = [...inventoryHistory, newSession];
+    const updatedHistory = appendInventorySession('inventoryHistory', newSession, inventoryHistory);
     setInventoryHistory(updatedHistory);
-    localStorage.setItem('inventoryHistory', JSON.stringify(updatedHistory));
     setTracking(false);
     setInventoryList([]);
     setPreview(null);
