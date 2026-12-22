@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Beer, CheckCircle2, Trash2, PlayCircle, StopCircle, Download, PlusCircle, PackagePlus, PackageMinus, PackageSearch, Edit3 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { addBeerToStoredCatalog } from './beerCatalog';
 
 const INITIAL_BEER_CATALOG = {
   'miller_high_life_media': { label: 'Miller High Life', category: 'Media' },
@@ -124,15 +125,15 @@ export default function BeerTracker() {
     const labelSlug = newBeerLabel.trim().toLowerCase().replace(/\s+/g, '-');
     const categorySlug = newBeerCategory.trim().toLowerCase().replace(/\s+/g, '-');
     const beerKey = `${labelSlug}_${categorySlug}`;
+    const newCatalogEntry = { label: newBeerLabel.trim(), category: newBeerCategory.trim() };
+    const { catalog: updatedCatalog, duplicate } = addBeerToStoredCatalog(beerKey, newCatalogEntry, beerCatalog);
 
-    if (beerCatalog[beerKey]) {
+    if (duplicate) {
+      setBeerCatalog(updatedCatalog);
       setError("This beer with this size/category already exists in the catalog.");
       return;
     }
-    const newCatalogEntry = { label: newBeerLabel.trim(), category: newBeerCategory.trim() };
-    const updatedCatalog = { ...beerCatalog, [beerKey]: newCatalogEntry };
     setBeerCatalog(updatedCatalog);
-    localStorage.setItem('beerCatalog', JSON.stringify(updatedCatalog));
     
     setNewBeerLabel('');
     setNewBeerCategory('');
