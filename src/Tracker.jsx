@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Calculator, CheckCircle2, PercentCircle, Trash2, PlayCircle, StopCircle, Download, PlusCircle } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { getLiquorBottleDefinitions } from './apiService'; // Import the new API function
+import { addBottleToStoredCatalog } from './bottleCatalogStore';
 
 const bottleData = {
   tequila: {
@@ -81,21 +82,19 @@ export default function LiquorInventoryCalculator() {
     };
 
     setAllBottleData(prevData => {
-      const bottlesForThisType = prevData[finalNewBottleType] ? { ...prevData[finalNewBottleType] } : {};
+      const { catalog, duplicate } = addBottleToStoredCatalog({
+        fallbackCatalog: prevData,
+        liquorType: finalNewBottleType,
+        bottleKey: newBottleKey,
+        bottle: newBottleData,
+      });
 
-      if (bottlesForThisType[newBottleKey]) {
+      if (duplicate) {
         setError(`Error: La botella "${trimmedNewBottleName}" ya existe como "${newBottleKey}" bajo el tipo "${finalNewBottleType}". Por favor use un nombre único o edite la existente.`);
         return prevData; // Return previous state to avoid change if key exists
       }
 
-      bottlesForThisType[newBottleKey] = newBottleData;
-
-      const newData = {
-        ...prevData,
-        [finalNewBottleType]: bottlesForThisType,
-      };
-      localStorage.setItem('allBottleData', JSON.stringify(newData));
-      return newData;
+      return catalog;
     });
 
     // Reset form fields and hide form
